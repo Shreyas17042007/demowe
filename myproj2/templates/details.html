@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Details</title>
+    <style>
+        body { font-family: sans-serif; background: #fff5f0; padding: 20px; text-align: center; }
+        .box { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        img { width: 100%; border-radius: 15px; max-height: 400px; object-fit: cover; }
+        .price { font-size: 28px; color: #27ae60; font-weight: bold; margin: 15px 0; }
+        .btn { display: block; background: #d35400; color: white; padding: 15px; text-decoration: none; border-radius: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <a href="/see" style="color: #d35400; font-weight: bold; text-decoration: none;">← Back to Menu</a>
+        <br><br>
+        <img src="{{ url_for('static', filename='uploads/' + dish.image_file) }}">
+        <h1>{{ dish.name }}</h1>
+        <p class="price">₹{{ dish.price }}</p>
+        <p style="color: #555; line-height: 1.6;">{{ dish.description }}</p>
+        <a href="/add_to_cart/{{ dish.id }}" class="btn">Add to Cart</a>
+    </div>
+</body>
+</html>

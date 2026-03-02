@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout - Tasty Bites</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fdf5e6; padding: 40px; }
+        .checkout-box { max-width: 450px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        input, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        .btn-confirm { background: #27ae60; color: white; border: none; width: 100%; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="checkout-box">
+        <h2 style="text-align: center; color: #2f3542; margin-top: 0;">🚚 Delivery Details</h2>
+        <p style="text-align: center; font-size: 18px;">Total to pay: <strong style="color: #27ae60;">₹{{ total }}</strong></p>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+        
+        <form action="{{ url_for('confirm_order') }}" method="POST">
+            <label>Recipient Name</label>
+            <input type="text" name="cust_name" placeholder="Enter your full name" required>
+            
+            <label>Phone Number</label>
+            <input type="text" name="cust_phone" placeholder="Enter 10-digit number" required>
+            
+            <label>Delivery Address</label>
+            <textarea name="cust_address" placeholder="House No, Street, Landmark..." rows="3" required></textarea>
+            
+            <button type="submit" class="btn-confirm">Confirm Order (COD)</button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 15px;">
+            <a href="/see" style="color: #888; text-decoration: none; font-size: 14px;">← Change items in cart</a>
+        </div>
+    </div>
+</body>
+</html>

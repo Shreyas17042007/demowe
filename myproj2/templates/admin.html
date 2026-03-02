@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #fdf5e6; padding: 20px; }
+        .box { background: white; padding: 25px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .stats-bar { display: flex; gap: 20px; margin-bottom: 25px; }
+        .stat-card { flex: 1; padding: 20px; border-radius: 10px; color: white; text-align: center; font-weight: bold; font-size: 20px; }
+        input, button, textarea { display: block; width: 100%; margin: 10px 0; padding: 12px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 15px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background: #2f3542; color: white; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+        .dish-card { border: 1px solid #eee; padding: 10px; border-radius: 10px; text-align: center; }
+        .btn-del-order { background: #ff4757; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body onload="updateAdmin()">
+
+    <div class="stats-bar">
+        <div class="stat-card" style="background: #27ae60;">Revenue: ₹<span id="rev">0</span></div>
+        <div class="stat-card" style="background: #2980b9;">Total Orders: <span id="total_orders">0</span></div>
+    </div>
+
+    <div class="box">
+        <h3>Add New Dish</h3>
+        <form method="POST" enctype="multipart/form-data">
+            <input type="text" name="name" placeholder="Dish Name" required>
+            <input type="number" name="price" placeholder="Price" required> 
+            <input type="text" name="desc" placeholder="Description" required>
+            <input type="file" name="photo" required>
+            <button type="submit" style="background:#27ae60; color:white; border:none; cursor:pointer;">Save Product</button>
+        </form>
+    </div>
+
+    <div class="box">
+        <h3>Live Incoming Orders</h3>
+        <table>
+            <thead>
+                <tr><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="orderBody"></tbody>
+        </table>
+    </div>
+
+    <div class="box">
+        <h3>Menu Stock Management</h3>
+        <div class="grid">
+            {% for dish in data %}
+            <div class="dish-card">
+                <img src="/static/uploads/{{ dish.image_file }}" style="width:100%; height:120px; object-fit:cover; border-radius:8px;">
+                <p><strong>{{ dish.name }}</strong></p>
+                <a href="{{ url_for('delete_dish', id=dish.id) }}" style="color:red; font-size:11px; text-decoration:none; font-weight:bold;" onclick="return confirm('Delete permanently?')">🗑 Delete Product</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        function updateAdmin() {
+            fetch('/api/admin/orders').then(res => res.json()).then(data => {
+                document.getElementById('rev').innerText = data.revenue;
+                document.getElementById('total_orders').innerText = data.count;
+                let html = '';
+                data.orders.forEach(o => {
+                    html += `<tr>
+                        <td><strong>${o.name}</strong></td>
+                        <td>${o.items}</td>
+                        <td>₹${o.price}</td>
+                        <td style="color:orange; font-weight:bold;">${o.status}</td>
+                        <td>
+                            <button onclick="setStatus(${o.id}, 'Delivered')" style="width:auto; background:#27ae60; color:white; padding:5px 10px; margin-bottom:5px; border:none; border-radius:4px; cursor:pointer;">Deliver</button>
+                            <button class="btn-del-order" onclick="deleteOrder(${o.id})">Delete</button>
+                        </td>
+                    </tr>`;
+                });
+                document.getElementById('orderBody').innerHTML = html || '<tr><td colspan="5">No active orders</td></tr>';
+            });
+        }
+        function setStatus(id, s) { fetch(`/update_status/${id}/${s}`).then(() => updateAdmin()); }
+        function deleteOrder(id) {
+            if(confirm("Remove this order?")) {
+                fetch(`/delete_order/${id}`).then(() => updateAdmin());
+            }
+        }
+        setInterval(updateAdmin, 5000);
+    </script>
+</body>
+</html>
